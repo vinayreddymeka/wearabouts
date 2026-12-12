@@ -46,7 +46,7 @@ A guide to places I've really visited: cafés, restaurants, photo spots, parks a
 **How I work**
 1. Claude writes Java code where I ask it to (changed 11 Dec 2026, D17); I read and run it, then practise it by hand from my notes and rebuild key parts in reviews. Claude builds most of the Angular screens as small pull requests: I read, run and explain each one, and type one key part.
 2. Stuck for 30 minutes: read the whole error, print the real values, then ask for a hint, not the code.
-3. One branch and one pull request per day's work.
+3. One feature branch and one pull request per feature, named for what it adds, e.g. `feature/place-status-and-errors`. No days or dates in branch names.
 4. Finish one feature, with its tests, before starting the next.
 5. Keys live in `.env`, and `.env` is never committed.
 
@@ -91,6 +91,9 @@ A guide to places I've really visited: cafés, restaurants, photo spots, parks a
 | D17 | Claude writes Java code where I ask; I practise it by hand from my notes | Gets the app working on time while I still learn the code | Writing every Java file myself first | Decided |
 | D18 | Package by feature: one package per feature (`place/`, later `visit/`), plus `common/` for shared code like the error handler | Everything about a feature is in one place, and classes can stay package-private. The Spring Boot docs show this layout ([structuring your code](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html)) | Package by layer (`controller/`, `service/`, `repository/`, `dto/`) | Decided |
 | D19 | Code style is set in `.editorconfig` (4 spaces in Java), and every pull request ticks the coding rules in `.github/pull_request_template.md` | The rules get checked on every change, not just written down | No checks; a formatter in the build (Spotless) for now | Decided |
+| D20 | `main` is protected: pull request required (0 approvals, since I work alone), no force pushes, no deletion, and admins follow the same rules | Stops accidental pushes and history rewrites; every change goes through a pull request | Pushing straight to `main`. Undo on `main` with `git revert` in a pull request | Decided |
+| D21 | Error codes: bad input → 400 (with the wrong fields listed), unknown id → 404, a status move that isn't allowed → 409. All errors are `ProblemDetail` bodies from one `ApiExceptionHandler` | 400 is Spring's default for failed `@Valid`; 409 says "your request is fine, but the place's current state doesn't allow it" | 422 for invalid values | Decided |
+| D22 | The allowed status moves live in `PlaceStatus.canMoveTo` (a `switch` with no `default`); `PlaceService` enforces them | Adding a status forces a compile error until its moves are decided; the controller doesn't know rules exist | `if` checks in the controller or service | Decided |
 
 For a bigger decision, add a full entry under the table:
 

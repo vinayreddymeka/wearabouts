@@ -11,11 +11,17 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PlaceRepository {
 
+    // In memory until Postgres; shared by all request threads, hence concurrent.
     private final Map<Long, Place> places = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
 
     public Place add(String name, Category category, String city) {
         Place place = new Place(nextId.getAndIncrement(), name, category, city, PlaceStatus.WANT_TO_GO);
+        places.put(place.id(), place);
+        return place;
+    }
+
+    public Place save(Place place) {
         places.put(place.id(), place);
         return place;
     }
